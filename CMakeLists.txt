@@ -166,7 +166,3 @@ set_target_properties(luahttp PROPERTIES
 	PREFIX "")
 # If you want textri/OVR stuff:
 # target_compile_definitions(luahttp PRIVATE BUILD_DEPRECATED)
-# hide ssl/crypto symbols on apple just in case that causes an issue elsewhere
-if(APPLE)
-    target_link_options(luahttp PRIVATE "-Wl,-hidden-lssl" "-Wl,-hidden-lcrypto")
-endif()
