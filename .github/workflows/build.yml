@@ -23,7 +23,7 @@ jobs:
           cd tic80-luahttp
           cmake -B build .
           cmake --build build --config Release --parallel
-          copy build/Release/luahttp.dll luahttp-windows.dll
+          copy build\Release\luahttp.dll luahttp-windows.dll
       - uses: actions/upload-artifact@v7
         with:
           path: tic80-luahttp/luahttp-windows.dll
