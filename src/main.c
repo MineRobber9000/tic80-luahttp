@@ -22,6 +22,7 @@
 
 #include "core/core.h"
 #include "luaapi.h"
+#include "lua.h"
 
 #include <stdlib.h>
 #include <lua.h>
@@ -258,3 +259,7 @@ TIC_EXPORT const tic_script EXPORT_SCRIPT(LuaHTTP) =
         .mark = {MarkRom, sizeof MarkRom, "luamark.tic"}
 
 };
+
+#ifdef SCRIPT_RUNTIME_VERSION // if it's a TIC-80 version with this feature
+TIC_EXPORT const char* SCRIPT_RUNTIME_VERSION = LUA_RELEASE " plus LuaSocket and LuaSec";
+#endif
