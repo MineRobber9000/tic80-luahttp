@@ -6,13 +6,27 @@ on:
   workflow_dispatch:
 
 jobs:
+  tic80-release:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.tic80release.outputs.tag }}
+    steps:
+      - name: Get latest TIC-80 release
+        id: tic80release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG=$(gh release view --repo nesbox/TIC-80 --json tagName -q .tagName)
+          echo "tag=$TAG" >> $GITHUB_OUTPUT
   windows:
     runs-on: windows-2022
+    needs: tic80-release
     steps:
       - uses: actions/checkout@v7
         with:
           repository: "nesbox/TIC-80"
           path: "TIC-80"
+          ref: ${{ needs.tic80-release.outputs.tag }}
       - uses: actions/checkout@v7
         with:
           path: "tic80-luahttp"
@@ -30,11 +44,13 @@ jobs:
           archive: false
   linux:
     runs-on: ubuntu-22.04
+    needs: tic80-release
     steps:
       - uses: actions/checkout@v7
         with:
           repository: "nesbox/TIC-80"
           path: "TIC-80"
+          ref: ${{ needs.tic80-release.outputs.tag }}
       - uses: actions/checkout@v7
         with:
           path: "tic80-luahttp"
@@ -58,11 +74,13 @@ jobs:
           archive: false
   linux-arm64:
     runs-on: ubuntu-22.04-arm
+    needs: tic80-release
     steps:
       - uses: actions/checkout@v7
         with:
           repository: "nesbox/TIC-80"
           path: "TIC-80"
+          ref: ${{ needs.tic80-release.outputs.tag }}
       - uses: actions/checkout@v7
         with:
           path: "tic80-luahttp"
@@ -86,11 +104,13 @@ jobs:
           archive: false
   macos-intel:
     runs-on: macos-15-intel
+    needs: tic80-release
     steps:
       - uses: actions/checkout@v7
         with:
           repository: "nesbox/TIC-80"
           path: "TIC-80"
+          ref: ${{ needs.tic80-release.outputs.tag }}
       - uses: actions/checkout@v7
         with:
           path: "tic80-luahttp"
@@ -111,11 +131,13 @@ jobs:
           archive: false
   macos-arm64:
     runs-on: macos-15
+    needs: tic80-release
     steps:
       - uses: actions/checkout@v7
         with:
           repository: "nesbox/TIC-80"
           path: "TIC-80"
+          ref: ${{ needs.tic80-release.outputs.tag }}
       - uses: actions/checkout@v7
         with:
           path: "tic80-luahttp"
