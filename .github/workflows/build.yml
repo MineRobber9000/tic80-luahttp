@@ -23,10 +23,10 @@ jobs:
           cd tic80-luahttp
           cmake -B build .
           cmake --build build --config Release --parallel
+          copy build/Release/luahttp.dll luahttp-windows.dll
       - uses: actions/upload-artifact@v7
         with:
-          name: luahttp-windows
-          path: tic80-luahttp/build/Release/luahttp.dll
+          path: tic80-luahttp/luahttp-windows.dll
           archive: false
   linux:
     runs-on: ubuntu-22.04
@@ -51,10 +51,11 @@ jobs:
           cd tic80-luahttp
           cmake -B build -DCMAKE_BUILD_TYPE=Release .
           cmake --build build
+          cp build/luahttp.so luahttp-linux.so
       - uses: actions/upload-artifact@v7
         with:
           name: luahttp-linux
-          path: tic80-luahttp/build/luahttp.so
+          path: tic80-luahttp/luahttp-linux.so
           archive: false
   linux-arm64:
     runs-on: ubuntu-22.04-arm
@@ -79,8 +80,9 @@ jobs:
           cd tic80-luahttp
           cmake -B build -DCMAKE_BUILD_TYPE=Release .
           cmake --build build
+          cp build/luahttp.so luahttp-linux-arm64.so
       - uses: actions/upload-artifact@v7
         with:
           name: luahttp-linux-arm64
-          path: tic80-luahttp/build/luahttp.so
+          path: tic80-luahttp/luahttp-linux-arm64.so
           archive: false
