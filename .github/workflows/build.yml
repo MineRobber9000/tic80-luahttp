@@ -1,0 +1,86 @@
+name: Build
+
+on:
+  push:
+    branches: [trunk]
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          repository: "nesbox/TIC-80"
+          path: "TIC-80"
+      - uses: actions/checkout@v7
+        with:
+          path: "tic80-luahttp"
+          submodules: true
+      - name: Build
+        shell: cmd
+        run: |
+          cd tic80-luahttp
+          cmake -B build .
+          cmake --build build --config Release --parallel
+      - uses: actions/upload-artifact@v7
+        with:
+          name: luahttp-windows
+          path: tic80-luahttp/build/Release/luahttp.dll
+          archive: false
+  linux:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          repository: "nesbox/TIC-80"
+          path: "TIC-80"
+      - uses: actions/checkout@v7
+        with:
+          path: "tic80-luahttp"
+          submodules: true
+      - name: Install dependencies
+        run: |
+          sudo rm -f /etc/apt/sources.list.d/google-chrome*.list
+          sudo apt-get update
+          sudo apt-get install -y gcc-12 g++-12 libssl-dev
+          sudo ln -s -f /usr/bin/gcc-12 /usr/bin/gcc
+          sudo ln -s -f /usr/bin/g++-12 /usr/bin/g++
+      - name: Build
+        run: |
+          cd tic80-luahttp
+          cmake -B build -DCMAKE_BUILD_TYPE=Release .
+          cmake --build build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: luahttp-linux
+          path: tic80-luahttp/build/luahttp.so
+          archive: false
+  linux-arm64:
+    runs-on: ubuntu-22.04-arm
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          repository: "nesbox/TIC-80"
+          path: "TIC-80"
+      - uses: actions/checkout@v7
+        with:
+          path: "tic80-luahttp"
+          submodules: true
+      - name: Install dependencies
+        run: |
+          sudo rm -f /etc/apt/sources.list.d/google-chrome*.list
+          sudo apt-get update
+          sudo apt-get install -y gcc-12 g++-12 libssl-dev
+          sudo ln -s -f /usr/bin/gcc-12 /usr/bin/gcc
+          sudo ln -s -f /usr/bin/g++-12 /usr/bin/g++
+      - name: Build
+        run: |
+          cd tic80-luahttp
+          cmake -B build -DCMAKE_BUILD_TYPE=Release .
+          cmake --build build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: luahttp-linux-arm64
+          path: tic80-luahttp/build/luahttp.so
+          archive: false
