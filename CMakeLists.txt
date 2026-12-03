@@ -125,8 +125,8 @@ add_library(luasec STATIC
 	${LUASEC_DIR}/luasocket/buffer.c
 	${LUASEC_DIR}/luasocket/io.c
 	${LUASEC_DIR}/luasocket/timeout.c)
-if(WIN32)
-	# statically link openssl on windows so we don't have to lug around the openssl dlls
+if(WIN32 OR APPLE)
+	# statically link openssl on windows/apple so we don't have to lug around the openssl dlls/dylibs
 	set(OPENSSL_USE_STATIC_LIBS TRUE)
 endif()
 find_package(OpenSSL REQUIRED)
@@ -166,3 +166,7 @@ set_target_properties(luahttp PROPERTIES
 	PREFIX "")
 # If you want textri/OVR stuff:
 # target_compile_definitions(luahttp PRIVATE BUILD_DEPRECATED)
+# hide ssl/crypto symbols on apple just in case that causes an issue elsewhere
+if(APPLE)
+    target_link_options(luahttp PRIVATE "-Wl,-hidden-lssl" "-Wl,-hidden-lcrypto")
+endif()

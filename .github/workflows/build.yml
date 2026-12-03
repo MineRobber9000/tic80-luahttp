@@ -54,7 +54,6 @@ jobs:
           cp build/luahttp.so luahttp-linux.so
       - uses: actions/upload-artifact@v7
         with:
-          name: luahttp-linux
           path: tic80-luahttp/luahttp-linux.so
           archive: false
   linux-arm64:
@@ -83,6 +82,55 @@ jobs:
           cp build/luahttp.so luahttp-linux-arm64.so
       - uses: actions/upload-artifact@v7
         with:
-          name: luahttp-linux-arm64
           path: tic80-luahttp/luahttp-linux-arm64.so
+          archive: false
+  macos-intel:
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          repository: "nesbox/TIC-80"
+          path: "TIC-80"
+      - uses: actions/checkout@v7
+        with:
+          path: "tic80-luahttp"
+          submodules: true
+      - name: Install dependencies
+        run: |
+          brew install openssl@3
+          echo "OPENSSL_ROOT_DIR=$(brew --prefix openssl@3)" >> $GITHUB_ENV
+      - name: Build
+        run: |
+          cd tic80-luahttp
+          cmake -B build -DCMAKE_BUILD_TYPE=Release .
+          cmake --build build
+          cp build/luahttp.dylib luahttp-macos-intel.dylib
+      - uses: actions/upload-artifact@v7
+        with:
+          path: tic80-luahttp/luahttp-macos-intel.dylib
+          archive: false
+  macos-arm64:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          repository: "nesbox/TIC-80"
+          path: "TIC-80"
+      - uses: actions/checkout@v7
+        with:
+          path: "tic80-luahttp"
+          submodules: true
+      - name: Install dependencies
+        run: |
+          brew install openssl@3
+          echo "OPENSSL_ROOT_DIR=$(brew --prefix openssl@3)" >> $GITHUB_ENV
+      - name: Build
+        run: |
+          cd tic80-luahttp
+          cmake -B build -DCMAKE_BUILD_TYPE=Release .
+          cmake --build build
+          cp build/luahttp.dylib luahttp-macos-arm64.dylib
+      - uses: actions/upload-artifact@v7
+        with:
+          path: tic80-luahttp/luahttp-macos-arm64.dylib
           archive: false
